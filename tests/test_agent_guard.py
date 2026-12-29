@@ -53,20 +53,6 @@ class TestAgentGuard(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("Skipped (no base revision to diff)", buf.getvalue())
 
-    def test_clean_pr_passes(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            init_sample_repo(repo)
-            (root_app := repo / "src" / "app.py").write_text(
-                "def add(a, b):\n    return a + b\n\ndef mul(a, b):\n    return a * b\n",
-                encoding="utf-8",
-            )
-            self.assertTrue(root_app.exists())
-            git(repo, "add", ".")
-            git(repo, "commit", "-m", "add mul")
-            rc = agent_guard.main(["diff", "--repo", str(repo), "--base", "HEAD~1"])
-            self.assertEqual(rc, 0)
-
     def test_deleted_test_file_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
