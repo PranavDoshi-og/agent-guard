@@ -1,0 +1,43 @@
+# Agent Guard — Chainguard Checks for AI coding-agent pull requests.
+# Copy `.chainguard/ci/agent-guard.yaml` and `.chainguard/scripts/agent_guard.py`
+# into any repository to catch agent mistakes before they reach main.
+#
+# Check names on PRs:
+#   - presubmit / agent-guard / diff-guard
+#   - presubmit / agent-guard / package-guard
+#
+# Remove `advisory: true` on a check once your team is ready to block merges.
+version: 1
+environment:
+  packages:
+    - bash
+    - busybox
+    - git
+    - python-3.13
+
+checks:
+  diff-guard:
+    description: >-
+      Catches AI coding-agent anti-patterns in PR diffs: deleted or skipped tests,
+      edits to protected files, leftover TODO/FIXME/stub markers, and oversized PRs,
+      with exact file/line annotations and agent-ready fix instructions.
+    shell: bash
+    script: |
+      set -o pipefail
+      python3 .chainguard/scripts/agent_guard.py diff
+    timeout: 5m
+
+  package-guard:
+    description: >-
+      Verifies that newly added Python (PyPI) and Node.js (npm) dependencies in a PR
+      actually exist in the upstream registry, catching hallucinated package names.
+    shell: bash
+    script: |
+      set -o pipefail
+      python3 .chainguard/scripts/agent_guard.py packages
+    network:
+      egress:
+        - pypi.org
+        - registry.npmjs.org
+    advisory: true
+    timeout: 5m

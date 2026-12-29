@@ -1,0 +1,14 @@
+{
+  "max_changed_files": 25,
+  "protected_paths": [
+    ".chainguard/**",
+    ".github/workflows/**",
+    "CODEOWNERS",
+    "**/auth/**",
+    "**/payments/**"
+  ],
+  "flag_todos": true,
+  "flag_deleted_tests": true,
+  "flag_skipped_tests": true,
+  "package_timeout_seconds": 8
+}
